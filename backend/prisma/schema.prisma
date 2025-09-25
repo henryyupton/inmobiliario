@@ -1,0 +1,139 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Property {
+  id          String    @id @default(cuid())
+  title       String
+  type        String
+  price       Float
+  location    String
+  city        String
+  bedrooms    Int
+  bathrooms   Int
+  area        Float
+  mainImage   String
+  images      String
+  description String
+  featured    Boolean   @default(false)
+  apartmentFeatures String
+  buildingFeatures  String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model SiteSettings {
+  id                Int      @id @default(1)
+  logoUrl           String?
+  primaryColor      String?
+  contactEmail      String?
+  phone             String?
+  address           String?
+  facebookUrl       String?
+  instagramUrl      String?
+  linkedinUrl       String?
+  updatedAt         DateTime @updatedAt
+
+  // Campos añadidos para la Fase 4
+  navItemsVisibility String?  // Almacenará un JSON con la visibilidad de los items del menú
+  homeTitle          String?
+  homeSubtitle       String?
+  homeBackgroundUrl  String?
+  aboutMission       String?
+  aboutVision        String?
+  aboutHistory       String?
+  contactWebhookUrl  String?
+  aboutHeaderImageUrl String?
+  aboutHistoryImageUrl  String?
+  homeMainImageUrl     String?
+  homeWelcomeText     String?
+  homeFeatures        String?  // Almacenará un JSON con las características
+  homeCallToAction    String?  // Almacenará un JSON con la llamada a la acción
+  
+  // Campos de formulario de contacto
+  contactFormFields      String?  // Almacenará un JSON con los campos del formulario
+  contactFormTitle       String?
+  contactFormSubtitle    String?
+  contactFormSuccessMessage String?
+  contactFormErrorMessage String?
+  
+  // Campos de personalización de estilos
+  secondaryColor     String?
+  fontFamily         String?
+  fontSize           String?
+  buttonRadius       String?
+  animationSpeed     String?
+}
+
+model PrivacyPolicy {
+  id        Int      @id @default(1)
+  content   String
+  updatedAt DateTime @updatedAt
+}
+
+model BlogPost {
+  id        String   @id @default(cuid())
+  title     String
+  author    String
+  date      String
+  excerpt   String
+  imageUrl  String
+  content   String
+  published Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  quote     String
+  author    String   @unique
+  location  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Nuevos modelos para la Fase 4
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  imageUrl  String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Service {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model UploadedFile {
+  id        String   @id @default(cuid())
+  filename  String
+  originalName String
+  mimetype  String
+  size      Int
+  path      String   // Ruta local del archivo
+  url       String   // URL pública para acceder al archivo
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

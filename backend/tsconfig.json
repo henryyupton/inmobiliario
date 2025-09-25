@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "target": "es2020",
+    "module": "commonjs",
+    "rootDir": "./",
+    "outDir": "./dist",
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "skipLibCheck": false, // Changed to false
+    "moduleResolution": "node", // Added
+    "lib": ["es2020", "dom"] // Added, ensure DOM is included for frontend types
+  },
+  "include": ["server.ts", "prisma/**/*.ts", "routes/**/*.ts"],
+  "exclude": ["node_modules"]
+}

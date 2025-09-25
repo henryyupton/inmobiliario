@@ -1,0 +1,161 @@
+import React, { useState, useEffect } from 'react';
+import { NavLink } from 'react-router-dom';
+import { useSiteSettings } from '../context/SiteSettingsContext';
+
+interface NavItem {
+  id: string;
+  name: string;
+  path: string;
+  visible: boolean;
+}
+
+const NavLinks: React.FC<{ navItems: NavItem[] }> = ({ navItems }) => {
+  console.log('=== NAVLINKS RENDER ===');
+  console.log('navItems received:', navItems);
+  console.log('navItems type:', typeof navItems);
+  console.log('navItems isArray:', Array.isArray(navItems));
+  
+  // Asegurarse de que navItems sea un array
+  const safeNavItems = Array.isArray(navItems) ? navItems : [];
+  
+  return (
+    <>
+      {safeNavItems
+        .filter(item => item.visible)
+        .map((item, index) => (
+          <NavLink
+            key={item.id}
+            to={item.path}
+            className={({ isActive }) => `
+              px-4 py-2 rounded-lg mx-1 transition-all duration-300 transform hover:scale-105
+              ${isActive
+                ? 'bg-gradient-to-r from-yellow-400 to-yellow-500 text-gray-900 shadow-lg'
+                : 'text-white/80 hover:text-white hover:bg-white/10 backdrop-blur-sm'
+              }
+            `}
+            style={{
+              transitionDelay: `${index * 50}ms`
+            }}
+          >
+            {item.name}
+          </NavLink>
+        ))}
+    </>
+  );
+};
+
+const Header: React.FC = () => {
+  const [isOpen, setIsOpen] = useState(false);
+  const { siteSettings, loading, error, refreshSettings } = useSiteSettings();
+  const [navItems, setNavItems] = useState<NavItem[]>([]);
+
+  useEffect(() => {
+    if (siteSettings) {
+      console.log('=== UPDATING NAV ITEMS FROM CONTEXT ===');
+      console.log('siteSettings from context:', JSON.stringify(siteSettings, null, 2));
+      
+      // Parse navItemsVisibility from JSON string
+      if (siteSettings.navItemsVisibility) {
+        let parsedNavItems;
+        if (typeof siteSettings.navItemsVisibility === 'string') {
+          try {
+            parsedNavItems = JSON.parse(siteSettings.navItemsVisibility);
+          } catch (error) {
+            console.error('Failed to parse navItemsVisibility:', error);
+          }
+        } else {
+          parsedNavItems = siteSettings.navItemsVisibility;
+        }
+
+        if (Array.isArray(parsedNavItems)) {
+          setNavItems(parsedNavItems);
+        } else {
+          // Fallback to default items if parsing results in non-array
+          setNavItems([
+            { id: 'home', name: 'Inicio', path: '/', visible: true },
+            { id: 'properties', name: 'Propiedades', path: '/propiedades', visible: true },
+            { id: 'about', name: 'Nosotros', path: '/nosotros', visible: true },
+            { id: 'services', name: 'Servicios', path: '/servicios', visible: true },
+            { id: 'blog', name: 'Blog', path: '/blog', visible: true },
+            { id: 'contact', name: 'Contacto', path: '/contacto', visible: true },
+          ]);
+        }
+      } else {
+        console.log('No navItemsVisibility found, using default items');
+        // Default items if no configuration exists
+        setNavItems([
+          { id: 'home', name: 'Inicio', path: '/', visible: true },
+          { id: 'properties', name: 'Propiedades', path: '/propiedades', visible: true },
+          { id: 'about', name: 'Nosotros', path: '/nosotros', visible: true },
+          { id: 'services', name: 'Servicios', path: '/servicios', visible: true },
+          { id: 'blog', name: 'Blog', path: '/blog', visible: true },
+          { id: 'contact', name: 'Contacto', path: '/contacto', visible: true },
+        ]);
+      }
+    }
+  }, [siteSettings]);
+
+  return (
+    <header
+      className="text-white shadow-2xl sticky top-0 z-50 transition-all duration-500 backdrop-blur-md"
+      style={{
+        background: `linear-gradient(135deg, ${siteSettings?.primaryColor || '#1e40af'} 0%, ${siteSettings?.secondaryColor || '#3730a3'} 50%, #1e1b4b 100%)`,
+        fontFamily: siteSettings?.fontFamily || 'Inter',
+        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+      }}
+    >
+      <div className="container mx-auto px-6 py-4 flex justify-between items-center">
+        <NavLink
+          to="/"
+          className="flex items-center space-x-2 text-2xl font-bold tracking-wider transition-all duration-300 hover:scale-105"
+          style={{
+            fontFamily: siteSettings?.fontFamily || 'Inter',
+            transitionDuration: siteSettings?.animationSpeed || '300ms'
+          }}
+        >
+          {siteSettings?.logoUrl ? (
+            <img
+              src={`http://localhost:3001${siteSettings.logoUrl}?v=${new Date(siteSettings.updatedAt).getTime()}`}
+              alt="Logo"
+              className="h-10 w-auto rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300"
+            />
+          ) : (
+            <div className="flex items-center space-x-2">
+              <span className="bg-gradient-to-r from-yellow-400 to-yellow-500 text-transparent bg-clip-text">Kalu</span>
+              <span className="text-white">construye</span>
+            </div>
+          )}
+        </NavLink>
+        <nav className="hidden md:flex items-center space-x-1 font-medium">
+          <NavLinks navItems={navItems} />
+        </nav>
+        <div className="md:hidden">
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="focus:outline-none transition-all duration-300"
+            style={{
+              transitionDuration: siteSettings?.animationSpeed || '300ms'
+            }}
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              {isOpen ? (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
+          </button>
+        </div>
+      </div>
+      {isOpen && (
+        <div className="md:hidden absolute inset-x-0 top-full bg-gradient-to-b from-blue-900/95 via-blue-800/95 to-indigo-900/95 backdrop-blur-md shadow-2xl animate-slide-in">
+          <nav className="flex flex-col items-center space-y-2 px-6 pb-6 font-medium" onClick={() => setIsOpen(false)}>
+            <NavLinks navItems={navItems} />
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+};
+
+export default Header;
