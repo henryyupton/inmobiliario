@@ -1,5 +1,5 @@
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -9,131 +9,131 @@ generator client {
 
 model User {
   id        Int      @id @default(autoincrement())
-  email     String   @unique
-  password  String
+  email     String?  @unique
+  password  Text?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Property {
-  id          String    @id @default(cuid())
-  title       String
-  type        String
+  id          String! @id @default(cuid())
+  title       Text?
+  type        Text?
   price       Float
-  location    String
-  city        String
+  location    Text?
+  city        Text?
   bedrooms    Int
   bathrooms   Int
   area        Float
-  mainImage   String
-  images      String
-  description String
-  featured    Boolean   @default(false)
-  apartmentFeatures String
-  buildingFeatures  String
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  mainImage   Text?
+  images      Text?
+  description Text?
+  featured    Boolean @default(false)
+  apartmentFeatures Text?
+  buildingFeatures  Text?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model SiteSettings {
   id                Int      @id @default(1)
-  logoUrl           String?
-  primaryColor      String?
-  contactEmail      String?
-  phone             String?
-  address           String?
-  facebookUrl       String?
-  instagramUrl      String?
-  linkedinUrl       String?
+  logoUrl           Text?
+  primaryColor      Text?
+  contactEmail      Text?
+  phone             Text?
+  address           Text?
+  facebookUrl       Text?
+  instagramUrl      Text?
+  linkedinUrl       Text?
   updatedAt         DateTime @updatedAt
 
   // Campos añadidos para la Fase 4
-  navItemsVisibility String?  // Almacenará un JSON con la visibilidad de los items del menú
-  homeTitle          String?
-  homeSubtitle       String?
-  homeBackgroundUrl  String?
-  aboutMission       String?
-  aboutVision        String?
-  aboutHistory       String?
-  contactWebhookUrl  String?
-  aboutHeaderImageUrl String?
-  aboutHistoryImageUrl  String?
-  homeMainImageUrl     String?
-  homeWelcomeText     String?
-  homeFeatures        String?  // Almacenará un JSON con las características
-  homeCallToAction    String?  // Almacenará un JSON con la llamada a la acción
+  navItemsVisibility Text?  // Almacenará un JSON con la visibilidad de los items del menú
+  homeTitle          Text?
+  homeSubtitle       Text?
+  homeBackgroundUrl  Text?
+  aboutMission       Text?
+  aboutVision        Text?
+  aboutHistory       Text?
+  contactWebhookUrl  Text?
+  aboutHeaderImageUrl Text?
+  aboutHistoryImageUrl  Text?
+  homeMainImageUrl     Text?
+  homeWelcomeText     Text?
+  homeFeatures        Text?  // Almacenará un JSON con las características
+  homeCallToAction    Text?  // Almacenará un JSON con la llamada a la acción
   
   // Campos de formulario de contacto
-  contactFormFields      String?  // Almacenará un JSON con los campos del formulario
-  contactFormTitle       String?
-  contactFormSubtitle    String?
-  contactFormSuccessMessage String?
-  contactFormErrorMessage String?
+  contactFormFields      Text?  // Almacenará un JSON con los campos del formulario
+  contactFormTitle       Text?
+  contactFormSubtitle    Text?
+  contactFormSuccessMessage Text?
+  contactFormErrorMessage Text?
   
   // Campos de personalización de estilos
-  secondaryColor     String?
-  fontFamily         String?
-  fontSize           String?
-  buttonRadius       String?
-  animationSpeed     String?
+  secondaryColor     Text?
+  fontFamily         Text?
+  fontSize           Text?
+  buttonRadius       Text?
+  animationSpeed     Text?
 }
 
 model PrivacyPolicy {
   id        Int      @id @default(1)
-  content   String
+  content   Text?
   updatedAt DateTime @updatedAt
 }
 
 model BlogPost {
-  id        String   @id @default(cuid())
-  title     String
-  author    String
-  date      String
-  excerpt   String
-  imageUrl  String
-  content   String
+  id        String!  @id @default(cuid())
+  title     Text?
+  author    Text?
+  date      Text?
+  excerpt   Text?
+  imageUrl  Text?
+  content   Text?
   published Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Testimonial {
-  id        String   @id @default(cuid())
-  quote     String
-  author    String   @unique
-  location  String
+  id        String!  @id @default(cuid())
+  quote     Text?
+  author    String?  @unique
+  location  Text?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 // Nuevos modelos para la Fase 4
 model TeamMember {
-  id        String   @id @default(cuid())
-  name      String
-  role      String
-  imageUrl  String
+  id        String!  @id @default(cuid())
+  name      Text?
+  role      Text?
+  imageUrl  Text?
   order     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Service {
-  id          String   @id @default(cuid())
-  title       String
-  description String
-  imageUrl    String?
+  id          String!  @id @default(cuid())
+  title       Text?
+  description Text?
+  imageUrl    Text?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 }
 
 model UploadedFile {
-  id        String   @id @default(cuid())
-  filename  String
-  originalName String
-  mimetype  String
+  id        String!  @id @default(cuid())
+  filename  Text?
+  originalName Text?
+  mimetype  Text?
   size      Int
-  path      String   // Ruta local del archivo
-  url       String   // URL pública para acceder al archivo
+  path      Text?    // Ruta local del archivo
+  url       Text?    // URL pública para acceder al archivo
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }

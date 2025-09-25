@@ -1,0 +1,8 @@
+# Please note that when deploying to production, you should ensure that this file
+# is checked into your version control system (if it is the same for all environments).
+# However, for development and staging environments, you may not want to check this file in.
+# If that is the case, please add this file to your .gitignore file.
+# See https://pris.ly/d/migration-lock for more information.
+
+provider = "mysql"
+generator = "prisma-client-js"
