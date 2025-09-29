@@ -28,24 +28,21 @@ const SiteSettingsForm: React.FC = () => {
   const [success, setSuccess] = useState('');
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
+  const [hasChanges, setHasChanges] = useState(false);
 
+  // Cargar datos del contexto cuando el componente se monta
   useEffect(() => {
-    // Usar los datos del contexto si están disponibles y si realmente han cambiado
-    if (siteSettings) {
-      console.log('=== UPDATING SETTINGS FROM CONTEXT ===');
+    if (siteSettings && !settings.id) {
+      console.log('=== CARGANDO CONFIGURACIÓN DESDE CONTEXTO ===');
       console.log('Site settings from context:', JSON.stringify(siteSettings, null, 2));
-      
-      // Verificar si los datos realmente han cambiado para evitar actualizaciones innecesarias
-      const hasChanged = JSON.stringify(settings) !== JSON.stringify(siteSettings);
-      if (hasChanged) {
-        setSettings(siteSettings);
-      }
+      setSettings(siteSettings);
     }
-  }, [siteSettings]);
+  }, [siteSettings, settings.id]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setSettings((prev) => ({ ...prev, [name]: value }));
+    setHasChanges(true);
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, fieldName: keyof SiteSettings) => {
@@ -59,7 +56,7 @@ const SiteSettingsForm: React.FC = () => {
     formData.append('image', file);
 
     try {
-      const response = await fetch('http://localhost:3001/api/upload', {
+      const response = await fetch('/api/upload', {
         method: 'POST',
         body: formData,
       });
@@ -84,9 +81,10 @@ const SiteSettingsForm: React.FC = () => {
     const navItemsVisibility = JSON.stringify(navItems);
     console.log('Nav items visibility string:', navItemsVisibility);
     setSettings(prev => ({ ...prev, navItemsVisibility }));
+    setHasChanges(false); // Resetear estado de cambios después de guardar
   };
 
-  // Función para guardar todos los cambios (opcional, por si el usuario quiere guardar todo de una vez)
+  // Función para guardar todos los cambios (completamente manual, sin actualizaciones automáticas)
   const handleSaveAll = async () => {
     setError('');
     setSuccess('');
@@ -95,8 +93,18 @@ const SiteSettingsForm: React.FC = () => {
       console.log('=== SAVING ALL SETTINGS ===');
       console.log('Settings data:', JSON.stringify(settings, null, 2));
       
-      await saveSettings(settings);
+      // Verificar específicamente que los colores estén presentes
+      console.log('=== COLORS TO SAVE ===');
+      console.log('Primary color:', settings.primaryColor);
+      console.log('Secondary color:', settings.secondaryColor);
+      
+      const savedData = await saveSettings(settings);
+      console.log('Settings saved successfully:', savedData);
       setSuccess('All settings updated successfully!');
+      setHasChanges(false);
+      
+      // NO actualizar el estado local para evitar bucles
+      // El usuario debe refrescar manualmente para ver los cambios actualizados
     } catch (error) {
       console.error('Error saving all settings:', error);
       setError('Failed to save all settings');
@@ -157,6 +165,7 @@ const SiteSettingsForm: React.FC = () => {
           </div>
           <MenuManagement
             onCancel={() => {}}
+            onMenuSave={handleMenuSave}
           />
         </div>
 
@@ -171,6 +180,11 @@ const SiteSettingsForm: React.FC = () => {
             <h3 className="text-xl font-semibold text-gray-800">Estilos y Diseño</h3>
           </div>
           <StyleManagement
+            onStyleChange={(field, value) => {
+              console.log('=== UPDATING SETTINGS STATE ===');
+              console.log(`Field: ${field}, Value: ${value}`);
+              setSettings(prev => ({ ...prev, [field]: value }));
+            }}
             onCancel={() => {}}
           />
         </div>
@@ -221,20 +235,6 @@ const SiteSettingsForm: React.FC = () => {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="primaryColor" className="block text-sm font-medium text-gray-700 mb-2">Color Primario</label>
-                <div className="flex items-center space-x-3">
-                  <input
-                    type="color"
-                    id="primaryColor"
-                    name="primaryColor"
-                    value={settings.primaryColor || '#000000'}
-                    onChange={handleChange}
-                    className="w-12 h-12 border border-gray-300 rounded-lg cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  />
-                  <span className="text-sm text-gray-600">{settings.primaryColor || '#000000'}</span>
-                </div>
-              </div>
               
               <div>
                 <label htmlFor="contactEmail" className="block text-sm font-medium text-gray-700 mb-2">Email de Contacto</label>
@@ -315,41 +315,38 @@ const SiteSettingsForm: React.FC = () => {
               </div>
             </div>
           </div>
-          
-          <div className="mt-6 flex justify-end">
-            <button
-              type="button"
-              onClick={() => saveSettings(settings)}
-              disabled={isRefreshing}
-              className="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg hover:from-blue-700 hover:to-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transform transition-all duration-300 hover:scale-105"
-            >
-              {isRefreshing ? (
-                <div className="flex items-center">
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                  Guardando...
-                </div>
-              ) : (
-                'Guardar Configuración Básica'
-              )}
-            </button>
-          </div>
         </div>
       </div>
       
       {/* Botones de acción */}
-      <div className="flex justify-end space-x-4 pt-6 border-t border-gray-200">
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transform transition-all duration-300 hover:scale-105"
-        >
-          <div className="flex items-center">
-            <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-            </svg>
-            Retroceder
-          </div>
-        </button>
+      <div className="flex justify-between items-center pt-6 border-t border-gray-200">
+        <div className="flex space-x-4">
+          <button
+            type="button"
+            onClick={() => navigate(-1)}
+            className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transform transition-all duration-300 hover:scale-105"
+          >
+            <div className="flex items-center">
+              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+              </svg>
+              Retroceder
+            </div>
+          </button>
+          <button
+            type="button"
+            onClick={refreshSettings}
+            disabled={isRefreshing}
+            className="px-6 py-3 border border-blue-300 text-blue-600 rounded-lg hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50 transform transition-all duration-300 hover:scale-105"
+          >
+            <div className="flex items-center">
+              <svg className="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              Refrescar Datos
+            </div>
+          </button>
+        </div>
         <button
           type="button"
           onClick={handleSaveAll}

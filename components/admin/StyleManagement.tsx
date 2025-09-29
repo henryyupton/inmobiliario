@@ -11,6 +11,7 @@ interface StyleSettings {
 }
 
 interface StyleManagementProps {
+  onStyleChange: (field: string, value: string) => void;
   onCancel: () => void;
 }
 
@@ -23,8 +24,8 @@ const fontOptions = [
   { value: 'Poppins', label: 'Poppins - Geométrica' },
 ];
 
-const StyleManagement: React.FC<StyleManagementProps> = ({ onCancel }) => {
-  const { saveSettings, isRefreshing } = useSiteSettings();
+const StyleManagement: React.FC<StyleManagementProps> = ({ onStyleChange, onCancel }) => {
+  const { saveSettings, isRefreshing, siteSettings } = useSiteSettings();
   const [styles, setStyles] = useState<StyleSettings>({
     primaryColor: '#2563eb',
     secondaryColor: '#64748b',
@@ -33,6 +34,30 @@ const StyleManagement: React.FC<StyleManagementProps> = ({ onCancel }) => {
     buttonRadius: '0.375rem',
     animationSpeed: '300ms',
   });
+
+  // Cargar datos del contexto cuando cambian
+  useEffect(() => {
+    if (siteSettings) {
+      console.log('=== UPDATING STYLEMANAGEMENT FROM CONTEXT ===');
+      console.log('Site settings colors:', {
+        primaryColor: siteSettings.primaryColor,
+        secondaryColor: siteSettings.secondaryColor
+      });
+      
+      setStyles(prev => ({
+        ...prev,
+        primaryColor: siteSettings.primaryColor || prev.primaryColor,
+        secondaryColor: siteSettings.secondaryColor || prev.secondaryColor,
+        fontFamily: siteSettings.fontFamily || prev.fontFamily,
+        fontSize: siteSettings.fontSize || prev.fontSize,
+        buttonRadius: siteSettings.buttonRadius || prev.buttonRadius,
+        animationSpeed: siteSettings.animationSpeed || prev.animationSpeed,
+      }));
+    }
+  }, [siteSettings]);
+
+  // NOTA: El guardado automático ha sido eliminado para evitar bucles infinitos
+  // Los cambios se guardarán manualmente cuando el usuario haga clic en "Guardar Cambios"
 
   const [previewStyles, setPreviewStyles] = useState<React.CSSProperties>({});
 
@@ -50,19 +75,10 @@ const StyleManagement: React.FC<StyleManagementProps> = ({ onCancel }) => {
 
   const handleStyleChange = (field: keyof StyleSettings, value: string) => {
     setStyles(prev => ({ ...prev, [field]: value }));
-  };
-
-  const handleSave = async () => {
-    try {
-      console.log('=== STYLE SETTINGS SAVE ===');
-      console.log('Styles data:', JSON.stringify(styles, null, 2));
-      
-      // Guardar directamente en la API usando el contexto
-      await saveSettings(styles);
-    } catch (error) {
-      console.error('Error saving style settings:', error);
-      alert('Error al guardar la configuración de estilos');
-    }
+    // Notificar al componente padre sobre el cambio
+    console.log('=== COLOR CHANGE IN STYLEMANAGEMENT ===');
+    console.log(`Field: ${field}, Value: ${value}`);
+    onStyleChange(field, value);
   };
 
   const handleReset = () => {
@@ -199,28 +215,6 @@ const StyleManagement: React.FC<StyleManagementProps> = ({ onCancel }) => {
             </select>
           </div>
 
-          {/* Botones de acción */}
-          <div className="flex justify-end space-x-3 pt-4">
-            <button
-              onClick={handleReset}
-              className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-            >
-              Restablecer
-            </button>
-            <button
-              onClick={onCancel}
-              className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-            >
-              Cancelar
-            </button>
-            <button
-              onClick={handleSave}
-              disabled={isRefreshing}
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
-            >
-              {isRefreshing ? 'Guardando...' : 'Guardar Estilos'}
-            </button>
-          </div>
         </div>
 
         {/* Vista previa */}

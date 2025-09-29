@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
 import { useSiteSettings } from '../context/SiteSettingsContext';
+import type { SiteSettings as SiteSettingsType } from '../types';
 
 interface NavItem {
   id: string;
@@ -48,9 +49,35 @@ const Header: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const { siteSettings, loading, error, refreshSettings } = useSiteSettings();
   const [navItems, setNavItems] = useState<NavItem[]>([]);
+  const [displaySettings, setDisplaySettings] = useState<SiteSettingsType | null>(null);
 
+  // Inicializar con datos por defecto del init.sql para evitar parpadeo
   useEffect(() => {
+    // La base de datos SIEMPRE tiene datos gracias a init.sql
+    // Cargar datos iniciales inmediatamente para evitar parpadeo
+    setDisplaySettings({
+      id: 1,
+      primaryColor: '#2563eb',
+      secondaryColor: '#1e40af',
+      fontFamily: 'Inter',
+      animationSpeed: '300ms',
+      navItemsVisibility: '{"home": true, "properties": true, "about": true, "services": true, "blog": true, "contact": true}',
+      updatedAt: new Date().toISOString()
+    });
+    
+    // Cargar menú por defecto
+    setNavItems([
+      { id: 'home', name: 'Inicio', path: '/', visible: true },
+      { id: 'properties', name: 'Propiedades', path: '/propiedades', visible: true },
+      { id: 'about', name: 'Nosotros', path: '/nosotros', visible: true },
+      { id: 'services', name: 'Servicios', path: '/servicios', visible: true },
+      { id: 'blog', name: 'Blog', path: '/blog', visible: true },
+      { id: 'contact', name: 'Contacto', path: '/contacto', visible: true },
+    ]);
+
+    // Actualizar con datos reales de la base de datos cuando estén disponibles
     if (siteSettings) {
+      setDisplaySettings(siteSettings);
       console.log('=== UPDATING NAV ITEMS FROM CONTEXT ===');
       console.log('siteSettings from context:', JSON.stringify(siteSettings, null, 2));
       
@@ -97,11 +124,13 @@ const Header: React.FC = () => {
 
   return (
     <header
-      className="text-white shadow-2xl sticky top-0 z-50 transition-all duration-500 backdrop-blur-md"
+      className="text-white sticky top-0 z-50 transition-all duration-500"
       style={{
-        background: `linear-gradient(135deg, ${siteSettings?.primaryColor || '#1e40af'} 0%, ${siteSettings?.secondaryColor || '#3730a3'} 50%, #1e1b4b 100%)`,
-        fontFamily: siteSettings?.fontFamily || 'Inter',
-        boxShadow: '0 4px 20px rgba(0, 0, 0, 0.1)'
+        background: displaySettings
+          ? `linear-gradient(135deg, ${displaySettings.primaryColor} 0%, ${displaySettings.secondaryColor} 50%, #1e1b4b 100%)`
+          : 'transparent',
+        fontFamily: displaySettings?.fontFamily || 'Inter',
+        boxShadow: displaySettings ? '0 4px 20px rgba(0, 0, 0, 0.1)' : 'none'
       }}
     >
       <div className="container mx-auto px-6 py-4 flex justify-between items-center">
@@ -109,22 +138,17 @@ const Header: React.FC = () => {
           to="/"
           className="flex items-center space-x-2 text-2xl font-bold tracking-wider transition-all duration-300 hover:scale-105"
           style={{
-            fontFamily: siteSettings?.fontFamily || 'Inter',
-            transitionDuration: siteSettings?.animationSpeed || '300ms'
+            fontFamily: displaySettings?.fontFamily || 'Inter',
+            transitionDuration: displaySettings?.animationSpeed || '300ms'
           }}
         >
-          {siteSettings?.logoUrl ? (
+          {displaySettings?.logoUrl ? (
             <img
-              src={`http://localhost:3001${siteSettings.logoUrl}?v=${new Date(siteSettings.updatedAt).getTime()}`}
+              src={`http://localhost:3001${displaySettings.logoUrl}?v=${new Date(displaySettings.updatedAt).getTime()}`}
               alt="Logo"
               className="h-10 w-auto rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300"
             />
-          ) : (
-            <div className="flex items-center space-x-2">
-              <span className="bg-gradient-to-r from-yellow-400 to-yellow-500 text-transparent bg-clip-text">Kalu</span>
-              <span className="text-white">construye</span>
-            </div>
-          )}
+          ) : null}
         </NavLink>
         <nav className="hidden md:flex items-center space-x-1 font-medium">
           <NavLinks navItems={navItems} />

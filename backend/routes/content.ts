@@ -33,10 +33,19 @@ router.get('/properties/:id', async (req, res) => {
 
 router.post('/properties', async (req, res) => {
   try {
-    // Convertir price a número si viene como string
+    // Convertir campos numéricos si vienen como string
     const propertyData = { ...req.body };
     if (propertyData.price) {
       propertyData.price = parseFloat(propertyData.price);
+    }
+    if (propertyData.bedrooms) {
+      propertyData.bedrooms = parseInt(propertyData.bedrooms);
+    }
+    if (propertyData.bathrooms) {
+      propertyData.bathrooms = parseInt(propertyData.bathrooms);
+    }
+    if (propertyData.area) {
+      propertyData.area = parseFloat(propertyData.area);
     }
     
     const newProperty = await prisma.property.create({
@@ -53,10 +62,19 @@ router.post('/properties', async (req, res) => {
 router.put('/properties/:id', async (req, res) => {
   const { id } = req.params;
   try {
-    // Convertir price a número si viene como string
+    // Convertir campos numéricos si vienen como string
     const propertyData = { ...req.body };
     if (propertyData.price) {
       propertyData.price = parseFloat(propertyData.price);
+    }
+    if (propertyData.bedrooms) {
+      propertyData.bedrooms = parseInt(propertyData.bedrooms);
+    }
+    if (propertyData.bathrooms) {
+      propertyData.bathrooms = parseInt(propertyData.bathrooms);
+    }
+    if (propertyData.area) {
+      propertyData.area = parseFloat(propertyData.area);
     }
     
     const updatedProperty = await prisma.property.update({

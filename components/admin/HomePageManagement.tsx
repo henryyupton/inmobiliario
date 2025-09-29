@@ -141,25 +141,6 @@ const HomePageManagement: React.FC<HomePageManagementProps> = ({ onCancel }) => 
     handleInputChange('homeFeatures', newFeatures);
   };
 
-  const handleSave = async () => {
-    try {
-      console.log('=== HOME PAGE SETTINGS SAVE ===');
-      console.log('Settings data:', JSON.stringify(settings, null, 2));
-      
-      // Convertir arrays y objetos a JSON strings para guardar en la API
-      const dataToSave = {
-        ...settings,
-        homeFeatures: Array.isArray(settings.homeFeatures) ? JSON.stringify(settings.homeFeatures) : '[]',
-        homeCallToAction: typeof settings.homeCallToAction === 'object' ? JSON.stringify(settings.homeCallToAction) : '{}'
-      };
-      
-      // Guardar directamente en la API usando el contexto
-      await saveSettings(dataToSave);
-    } catch (error) {
-      console.error('Error saving home page settings:', error);
-      alert('Error al guardar la configuración de la página de inicio');
-    }
-  };
 
   const handleBackgroundUrlChange = (url: string) => {
     handleInputChange('homeBackgroundUrl', url);
@@ -178,6 +159,9 @@ const HomePageManagement: React.FC<HomePageManagementProps> = ({ onCancel }) => 
       setMainImagePreview('');
     }
   };
+
+  // NOTA: El guardado automático ha sido eliminado para evitar bucles infinitos
+  // Los cambios se guardarán manualmente cuando el usuario haga clic en "Guardar Cambios"
 
   return (
     <div className="bg-white shadow rounded-lg p-6">
@@ -408,22 +392,6 @@ const HomePageManagement: React.FC<HomePageManagementProps> = ({ onCancel }) => 
           </div>
         </div>
 
-        {/* Botones de acción */}
-        <div className="flex justify-end space-x-3 pt-4">
-          <button
-            onClick={onCancel}
-            className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-          >
-            Cancelar
-          </button>
-          <button
-            onClick={handleSave}
-            disabled={isRefreshing}
-            className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
-          >
-            {isRefreshing ? 'Guardando...' : 'Guardar Configuración'}
-          </button>
-        </div>
       </div>
     </div>
   );

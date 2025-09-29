@@ -18,8 +18,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     // Check for a token in localStorage to maintain session
     const token = localStorage.getItem('adminToken');
     if (token) {
-      // In a real app, you might validate the token with a backend API call.
-      // For this example, we assume if a token exists, the user is authenticated.
       setIsAuthenticated(true);
     }
     setIsLoading(false);

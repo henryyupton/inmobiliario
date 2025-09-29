@@ -33,7 +33,7 @@ const ServiceManagementPage: React.FC = () => {
     console.log('Token present:', !!token);
     
     try {
-      const response = await fetch(`${API_BASE_URL}/content/services`);
+      const response = await fetch('http://localhost:3001/api/content/services');
       console.log('Response status:', response.status);
       
       if (!response.ok) {
@@ -63,7 +63,7 @@ const ServiceManagementPage: React.FC = () => {
 
     try {
       const method = editingService ? 'PUT' : 'POST';
-      const url = editingService ? `${API_BASE_URL}/content/services/${editingService.id}` : `${API_BASE_URL}/content/services`;
+      const url = editingService ? `/api/content/services/${editingService.id}` : '/api/content/services';
       
       // Debug: Log de operación de guardado
       console.log('=== Saving Service ===');
@@ -117,7 +117,7 @@ const ServiceManagementPage: React.FC = () => {
       console.log('Service ID:', id);
       console.log('Token present:', !!token);
 
-      const response = await fetch(`${API_BASE_URL}/content/services/${id}`, {
+      const response = await fetch(`http://localhost:3001/api/content/services/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,

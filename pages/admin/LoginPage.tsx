@@ -35,7 +35,8 @@ const LoginPage: React.FC = () => {
         setError(errorData.message || 'Invalid email or password');
       }
     } catch (error) {
-      setError('Failed to connect to the server');
+      console.error('Login error:', error);
+      setError('Failed to connect to the server. Please check if the backend is running and try again.');
     }
   };
 

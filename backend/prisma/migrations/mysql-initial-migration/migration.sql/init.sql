@@ -136,6 +136,14 @@ CREATE TABLE `Service` (
     PRIMARY KEY (`id`)
 ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
+-- Insertar usuario administrador inicial
+INSERT INTO `User` (`id`, `email`, `password`, `createdAt`, `updatedAt`) VALUES
+(1, 'admin@kaluconstruye.com', '$2a$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', NOW(), NOW());
+
+-- Insertar configuración inicial de SiteSettings
+INSERT INTO `SiteSettings` (`id`, `primaryColor`, `secondaryColor`, `fontFamily`, `animationSpeed`, `navItemsVisibility`, `updatedAt`) VALUES
+(1, '#2563eb', '#1e40af', 'Inter', '300ms', '{"home": true, "properties": true, "about": true, "services": true, "blog": true, "contact": true}', NOW());
+
 -- CreateTable
 CREATE TABLE `UploadedFile` (
     `id` VARCHAR(191) NOT NULL,

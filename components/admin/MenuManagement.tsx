@@ -10,11 +10,13 @@ interface NavItem {
 
 interface MenuManagementProps {
   onCancel: () => void;
+  onMenuSave?: (navItems: NavItem[]) => void;
 }
 
-const MenuManagement: React.FC<MenuManagementProps> = ({ onCancel }) => {
+const MenuManagement: React.FC<MenuManagementProps> = ({ onCancel, onMenuSave }) => {
   const { saveSettings, isRefreshing, siteSettings } = useSiteSettings();
   const [navItems, setNavItems] = useState<NavItem[]>([]);
+  const [hasChanges, setHasChanges] = useState(false);
 
   // Cargar datos iniciales del contexto
   useEffect(() => {
@@ -54,29 +56,51 @@ const MenuManagement: React.FC<MenuManagementProps> = ({ onCancel }) => {
         item.id === id ? { ...item, visible: !item.visible } : item
       )
     );
+    setHasChanges(true);
   };
 
-  const handleSave = async () => {
+  const handleSaveMenu = async () => {
+    if (!hasChanges) return;
+    
     try {
-      console.log('=== MENU SETTINGS SAVE ===');
-      console.log('Nav items data:', JSON.stringify(navItems, null, 2));
+      const navItemsVisibility = JSON.stringify(navItems);
+      console.log('=== SAVING MENU ITEMS ===');
+      console.log('Nav items to save:', navItemsVisibility);
       
-      // Guardar directamente en la API usando el contexto
-      await saveSettings({ navItemsVisibility: JSON.stringify(navItems) });
+      // Guardar en el estado del componente padre
+      if (onMenuSave) {
+        onMenuSave(navItems);
+      }
+      
+      // También guardar directamente en el backend
+      await saveSettings({ navItemsVisibility });
+      setHasChanges(false);
+      console.log('Menu items saved successfully');
     } catch (error) {
-      console.error('Error saving menu settings:', error);
-      alert('Error al guardar la configuración del menú');
+      console.error('Error saving menu items:', error);
     }
   };
 
+  // NOTA: El guardado automático ha sido eliminado para evitar bucles infinitos
+  // Los cambios se guardarán manualmente cuando el usuario haga clic en "Guardar Cambios"
+
+
   return (
     <div className="bg-white shadow rounded-lg p-6">
-      <h2 className="text-xl font-semibold mb-4">Gestión del Menú de Navegación</h2>
+      <div className="flex justify-between items-center mb-4">
+        <h2 className="text-xl font-semibold">Gestión del Menú de Navegación</h2>
+        {hasChanges && (
+          <div className="flex items-center text-sm text-orange-600 bg-orange-50 px-3 py-1 rounded-full">
+            <div className="w-2 h-2 bg-orange-600 rounded-full mr-2 animate-pulse"></div>
+            Cambios no guardados
+          </div>
+        )}
+      </div>
       <p className="text-gray-600 mb-6">
         Activa o desactiva las secciones que quieres que aparezcan en el menú de navegación del sitio público.
       </p>
       
-      <div className="space-y-4">
+      <div className="space-y-4 mb-6">
         {navItems.map((item) => (
           <div key={item.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:bg-gray-50">
             <div className="flex items-center space-x-3">
@@ -99,21 +123,29 @@ const MenuManagement: React.FC<MenuManagementProps> = ({ onCancel }) => {
         ))}
       </div>
 
-      <div className="mt-6 flex justify-end space-x-3">
-        <button
-          onClick={onCancel}
-          className="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
-        >
-          Cancelar
-        </button>
-        <button
-          onClick={handleSave}
-          disabled={isRefreshing}
-          className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 disabled:opacity-50"
-        >
-          {isRefreshing ? 'Guardando...' : 'Guardar Cambios'}
-        </button>
-      </div>
+      {hasChanges && (
+        <div className="flex justify-end">
+          <button
+            onClick={handleSaveMenu}
+            disabled={isRefreshing}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center"
+          >
+            {isRefreshing ? (
+              <>
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
+                Guardando...
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
+                </svg>
+                Guardar Cambios
+              </>
+            )}
+          </button>
+        </div>
+      )}
     </div>
   );
 };

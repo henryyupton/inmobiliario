@@ -11,19 +11,25 @@ const formatPrice = (price: number) => {
     }).format(price);
 };
 
-const FeatureList: React.FC<{ title: string; features: string[] }> = ({ title, features }) => (
-    <div className="mb-8">
-        <h2 className="text-xl font-semibold text-gray-800 mb-4">{title}</h2>
-        <ul className="space-y-2">
-            {features.map((feature, index) => (
-                <li key={index} className="flex items-start">
-                    <svg className="w-5 h-5 text-green-500 mr-3 mt-1 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path></svg>
-                    <span className="text-gray-700">{feature}</span>
-                </li>
-            ))}
-        </ul>
-    </div>
-);
+const FeatureList: React.FC<{ title: string; features: string }> = ({ title, features }) => {
+    if (!features || features.trim() === '') return null;
+    
+    // Dividir el texto por saltos de línea y filtrar líneas vacías
+    const featureLines = features.split('\n').filter(line => line.trim() !== '');
+    
+    return (
+        <div className="mb-8">
+            <h2 className="text-xl font-semibold text-gray-800 mb-4">{title}</h2>
+            <div className="space-y-3">
+                {featureLines.map((line, index) => (
+                    <div key={index} className="text-gray-700 leading-relaxed">
+                        {line.trim()}
+                    </div>
+                ))}
+            </div>
+        </div>
+    );
+};
 
 
 const PropertyDetailPage: React.FC = () => {
@@ -101,8 +107,6 @@ const PropertyDetailPage: React.FC = () => {
 
     const propertyImages = property.images ? property.images.split(',').map(url => `http://localhost:3001${url.trim()}`).filter(Boolean) : [];
     const mainImage = propertyImages[currentImageIndex] || `http://localhost:3001${property.mainImage}`;
-    const apartmentFeaturesArray = property.apartmentFeatures ? property.apartmentFeatures.split(',') : [];
-    const buildingFeaturesArray = property.buildingFeatures ? property.buildingFeatures.split(',') : [];
 
     return (
         <div className="bg-gray-50">
@@ -167,11 +171,11 @@ const PropertyDetailPage: React.FC = () => {
                             </div>
                             
                             <div className="flex-grow">
-                                {apartmentFeaturesArray.length > 0 && <FeatureList title="Características del Departamento" features={apartmentFeaturesArray} />}
-                                {buildingFeaturesArray.length > 0 && <FeatureList title="Características del Edificio" features={buildingFeaturesArray} />}
-                                
                                 <h2 className="text-xl font-semibold mb-3">Descripción General</h2>
-                                <p className="text-gray-700 leading-relaxed">{property.description}</p>
+                                <p className="text-gray-700 leading-relaxed mb-6">{property.description}</p>
+                                
+                                {property.apartmentFeatures && <FeatureList title="Características del Departamento" features={property.apartmentFeatures} />}
+                                {property.buildingFeatures && <FeatureList title="Características del Edificio" features={property.buildingFeatures} />}
                             </div>
                             
                             <Link to="/contacto" className="mt-8 w-full text-center bg-yellow-400 text-gray-900 font-bold py-3 px-8 rounded-full hover:bg-yellow-500 transition-transform duration-300 transform hover:scale-105 inline-block">

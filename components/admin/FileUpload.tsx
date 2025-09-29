@@ -36,7 +36,7 @@ const FileUpload: React.FC<FileUploadProps> = ({ onFileSelect, onUrlChange, curr
     formData.append('image', file);
 
     try {
-      const response = await fetch('/api/upload', {
+      const response = await fetch('http://localhost:3001/api/upload', {
         method: 'POST',
         body: formData,
       });
@@ -69,7 +69,8 @@ const FileUpload: React.FC<FileUploadProps> = ({ onFileSelect, onUrlChange, curr
 
     } catch (err: any) {
       console.error('--- UPLOAD FAILED ---', err);
-      setError(err.message || 'No se pudo subir el archivo.');
+      const errorMessage = err.message || 'No se pudo subir el archivo. Por favor, verifica que el backend esté en funcionamiento e intenta de nuevo.';
+      setError(errorMessage);
       onFileSelect(null, null);
     } finally {
       setLoading(false);

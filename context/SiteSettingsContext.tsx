@@ -10,6 +10,7 @@ interface SiteSettingsContextType {
   isRefreshing: boolean;
   refreshSettings: () => Promise<void>;
   saveSettings: (partialSettings: Partial<SiteSettings>) => Promise<void>;
+  saveSettingsQuiet: (partialSettings: Partial<SiteSettings>) => Promise<any>;
 }
 
 const SiteSettingsContext = createContext<SiteSettingsContextType | undefined>(undefined);
@@ -55,7 +56,10 @@ export const SiteSettingsProvider: React.FC<SiteSettingsProviderProps> = ({ chil
       }
     } catch (error) {
       console.error('Error fetching settings:', error);
-      setError('Failed to connect to the server');
+      // No mostrar error de conexión inmediatamente para evitar spam en consola
+      if (!error.message?.includes('ECONNREFUSED')) {
+        setError('Backend server not available. Please start the backend server.');
+      }
     } finally {
       setLoading(false);
       setIsRefreshing(false);
@@ -85,9 +89,10 @@ export const SiteSettingsProvider: React.FC<SiteSettingsProviderProps> = ({ chil
       console.log('Save response status:', response.status);
       
       if (response.ok) {
-        console.log('Save successful. Refreshing settings to sync state...');
-        // Después de un guardado exitoso, refrescar los datos desde la fuente de verdad (backend)
-        await fetchSettings(); 
+        console.log('Save successful. NOT refreshing settings to avoid infinite loop...');
+        // No refrescar automáticamente para evitar bucles infinitos
+        // Los componentes que llaman a saveSettings manejarán su propia actualización
+        return response.json(); // Devolver los datos guardados
       } else {
         const errorData = await response.json();
         console.error('Save failed:', errorData);
@@ -95,7 +100,7 @@ export const SiteSettingsProvider: React.FC<SiteSettingsProviderProps> = ({ chil
       }
     } catch (error) {
       console.error('Error saving settings:', error);
-      const errorMessage = error instanceof Error ? error.message : 'Failed to connect to the server';
+      const errorMessage = error instanceof Error ? error.message : 'Failed to connect to the server. Please check if the backend is running.';
       setError(errorMessage);
       throw error; // Re-lanzar el error para que el componente que llama pueda manejarlo
     } finally {
@@ -103,7 +108,33 @@ export const SiteSettingsProvider: React.FC<SiteSettingsProviderProps> = ({ chil
     }
   };
 
+  // Nueva función para guardar sin efectos secundarios
+  const saveSettingsQuiet = async (partialSettings: Partial<SiteSettings>) => {
+    try {
+      const response = await fetch('http://localhost:3001/api/content/settings', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(partialSettings),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to save settings');
+      }
+      
+      return await response.json();
+    } catch (error) {
+      console.error('Error saving settings quietly:', error);
+      throw error;
+    }
+  };
+
   useEffect(() => {
+    // Cargar datos automáticamente cuando el componente se monta
+    // Esto asegura que los datos se carguen al entrar a la configuración
+    console.log('SiteSettingsContext initialized. Loading settings...');
     fetchSettings();
   }, []);
 
@@ -114,6 +145,7 @@ export const SiteSettingsProvider: React.FC<SiteSettingsProviderProps> = ({ chil
     isRefreshing,
     refreshSettings: fetchSettings,
     saveSettings,
+    saveSettingsQuiet,
   };
 
   return (

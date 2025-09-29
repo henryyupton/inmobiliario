@@ -14,6 +14,7 @@ const PropertiesPage: React.FC = () => {
     bedrooms: 'any',
   });
   const [error, setError] = useState('');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
   useEffect(() => {
     const fetchProperties = async () => {
@@ -104,20 +105,77 @@ const PropertiesPage: React.FC = () => {
           <div className="flex items-center space-x-4">
             <span className="text-sm text-gray-600">Vista:</span>
             <div className="flex bg-gray-200 rounded-lg p-1">
-              <button className="px-3 py-1 rounded bg-white shadow text-sm font-medium">Grid</button>
-              <button className="px-3 py-1 rounded text-sm text-gray-600 hover:text-gray-800">Lista</button>
+              <button
+                onClick={() => setViewMode('grid')}
+                className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+                  viewMode === 'grid'
+                    ? 'bg-white shadow text-gray-800'
+                    : 'text-gray-600 hover:text-gray-800'
+                }`}
+              >
+                Grid
+              </button>
+              <button
+                onClick={() => setViewMode('list')}
+                className={`px-3 py-1 rounded text-sm font-medium transition-colors ${
+                  viewMode === 'list'
+                    ? 'bg-white shadow text-gray-800'
+                    : 'text-gray-600 hover:text-gray-800'
+                }`}
+              >
+                Lista
+              </button>
             </div>
           </div>
         </div>
         
         {filteredProperties.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {filteredProperties.map((property, index) => (
-              <div key={property.id} className="animate-fade-in-up" style={{ animationDelay: `${index * 0.1}s` }}>
-                <PropertyCard property={property} />
-              </div>
-            ))}
-          </div>
+          viewMode === 'grid' ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {filteredProperties.map((property, index) => (
+                <div key={property.id} className="animate-fade-in-up" style={{ animationDelay: `${index * 0.1}s` }}>
+                  <PropertyCard property={property} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {filteredProperties.map((property, index) => (
+                <div key={property.id} className="bg-white rounded-lg shadow-md p-6 animate-fade-in-up" style={{ animationDelay: `${index * 0.1}s` }}>
+                  <div className="flex flex-col md:flex-row gap-6">
+                    <div className="md:w-1/3">
+                      <img
+                        src={`http://localhost:3001${property.mainImage}`}
+                        alt={property.title}
+                        className="w-full h-48 object-cover rounded-lg"
+                      />
+                    </div>
+                    <div className="md:w-2/3">
+                      <h3 className="text-xl font-bold text-gray-800 mb-2">{property.title}</h3>
+                      <p className="text-2xl font-bold text-blue-600 mb-2">${property.price.toLocaleString()}</p>
+                      <p className="text-gray-600 mb-2">{property.city}, {property.location}</p>
+                      <div className="flex gap-4 text-sm text-gray-500 mb-4">
+                        <span>{property.bedrooms} habitaciones</span>
+                        <span>{property.bathrooms} baños</span>
+                        <span>{property.area} m²</span>
+                      </div>
+                      <p className="text-gray-700 mb-4">{property.description}</p>
+                      <div className="flex gap-2">
+                        <span className="bg-blue-100 text-blue-800 px-2 py-1 rounded text-sm">
+                          {property.type}
+                        </span>
+                        {property.featured && (
+                          <span className="bg-yellow-100 text-yellow-800 px-2 py-1 rounded text-sm">
+                            Destacado
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )
         ) : (
           <div className="text-center py-16">
             <div className="max-w-md mx-auto">
